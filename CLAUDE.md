@@ -38,10 +38,16 @@ implémentées dans cette V1.
   `NETLIFY_BLOBS_CONTEXT`), un problème déjà documenté par d'autres utilisateurs
   Netlify sur des sites neufs, sans solution self-service. Netlify Database
   (`@netlify/database`, `getDatabase().pool` — un `pg.Pool` standard en interne)
-  a fonctionné du premier coup une fois provisionnée depuis l'onglet Database du
-  site. Si un problème similaire réapparaît un jour côté Database, vérifier
-  d'abord l'onglet Database du site (magasin/base jamais créé = symptôme
-  identique) avant de re-déboguer le code.
+  a été tentée ensuite, provisionnée depuis l'onglet Database du site — mais son
+  injection automatique de `NETLIFY_DB_URL` a échoué exactement de la même façon
+  (`MissingDatabaseConnectionError`), sur ce même site. Contournement retenu :
+  copier manuellement la chaîne de connexion « Lire et écrire » depuis l'onglet
+  Database et la coller comme variable d'environnement `DATABASE_URL` — `_lib/db.js`
+  la lit en priorité (repli sur `NETLIFY_DB_URL` si l'injection automatique finit
+  par fonctionner). **Deux mécanismes d'auto-configuration Netlify différents ont
+  échoué à l'identique sur ce site** : si un nouveau symptôme similaire apparaît,
+  soupçonner un problème de provisionnement propre à ce site/compte plutôt que le
+  code, et vérifier l'onglet concerné dans le tableau de bord avant de re-déboguer.
 
 ## Authentification
 

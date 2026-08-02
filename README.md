@@ -17,12 +17,17 @@ liquidées pour les revendre. Voir le cahier des charges complet :
 - **Stockage** : [Netlify Database](https://docs.netlify.com/build/data-and-storage/netlify-database/)
   (Postgres géré, propulsé par Neon) — incluse avec l'hébergement Netlify, pas de
   compte supplémentaire à créer. À provisionner une fois depuis l'onglet
-  **Database** du site (voir ci-dessous) ; la chaîne de connexion (`NETLIFY_DB_URL`)
-  est alors injectée automatiquement dans les fonctions, sans variable à saisir
-  manuellement. (Netlify Blobs a été essayé en premier, comme prévu à l'origine,
-  mais son provisionnement automatique n'a pas fonctionné sur ce site — erreur
-  `MissingBlobsEnvironmentError` persistante y compris en production, un problème
-  déjà signalé par d'autres utilisateurs sur des sites neufs.)
+  **Database** du site (voir ci-dessous). En théorie la chaîne de connexion
+  (`NETLIFY_DB_URL`) est injectée automatiquement aux fonctions ; sur ce site
+  précis, l'injection automatique n'a jamais fonctionné (même symptôme que
+  Netlify Blobs, essayé en premier et abandonné pour la même raison —
+  `MissingBlobsEnvironmentError`/`MissingDatabaseConnectionError` persistants
+  même en production, un problème déjà signalé par d'autres utilisateurs sur des
+  sites neufs). Le contournement retenu : copier manuellement la chaîne
+  **« Lire et écrire »** depuis l'onglet Database et la coller comme variable
+  d'environnement `DATABASE_URL` (voir étape 5 ci-dessous) — le code lit
+  `DATABASE_URL` en priorité, avec repli sur `NETLIFY_DB_URL` si l'injection
+  automatique venait à fonctionner un jour.
 - **Carte** : [Leaflet](https://leafletjs.com/) + fonds de carte OpenStreetMap
   (gratuit, sans clé), géocodage via l'API Adresse (Base Adresse Nationale, gratuite
   et sans clé).
@@ -48,10 +53,14 @@ liquidées pour les revendre. Voir le cahier des charges complet :
    créé. Le mot de passe est changeable ensuite depuis la page **Admin**.
 4. Déployez une première fois.
 5. Allez dans l'onglet **Database** du site et cliquez sur **"Create a database
-   manually"** pour provisionner la base Postgres. Aucune variable d'environnement
-   à saisir : `NETLIFY_DB_URL` est injectée automatiquement aux fonctions.
+   manually"** pour provisionner la base Postgres. Ouvrez ensuite les détails de la
+   base, copiez la chaîne de connexion **« Lire et écrire »** (`postgresql://netlifydb_owner:...`),
+   et ajoutez-la dans **Site configuration → Environment variables** sous le nom
+   `DATABASE_URL`. (Si un futur changement de plateforme Netlify fait fonctionner
+   l'injection automatique de `NETLIFY_DB_URL`, cette étape manuelle ne sera plus
+   nécessaire — le code la préfère de toute façon si elle est présente.)
 6. Redéployez (**Deploys → Trigger deploy → Clear cache and deploy site**) pour que
-   les fonctions repartent avec la base fraîchement provisionnée. L'application est
+   les fonctions repartent avec la variable fraîchement ajoutée. L'application est
    ensuite disponible à l'URL fournie par Netlify (ou un nom de domaine personnalisé
    configurable dans les paramètres du site).
 
@@ -72,11 +81,11 @@ ADMIN_USERNAME_INITIAL=admin
 ADMIN_PASSWORD_INITIAL=changez-moi
 ```
 
-La recherche BODACC et l'affichage fonctionnent ainsi immédiatement en local. En
-revanche, `NETLIFY_DB_URL` n'est injectée que pour un site lié à un vrai projet
-Netlify : pour tester la connexion/l'admin en local, liez d'abord le dossier avec
-`netlify link` (après `netlify login`) — sinon ces deux écrans afficheront une
-erreur de connexion à la base, sans impact sur le reste de l'application.
+La recherche BODACC et l'affichage fonctionnent ainsi immédiatement en local. Pour
+tester la connexion/l'admin en local, ajoutez aussi `DATABASE_URL` dans ce même
+`.env` (chaîne « Lire et écrire » copiée depuis l'onglet Database) — sans elle,
+ces deux écrans afficheront une erreur de connexion à la base, sans impact sur le
+reste de l'application.
 
 ## Gestion après mise en service
 
