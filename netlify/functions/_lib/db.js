@@ -5,7 +5,13 @@ const { getDatabase } = require("@netlify/database");
 
 let pool;
 function getPool() {
-  if (!pool) pool = getDatabase().pool;
+  if (!pool) {
+    // L'injection automatique de NETLIFY_DB_URL n'a pas fonctionné sur ce site
+    // (même symptôme que Netlify Blobs). DATABASE_URL est la chaîne "Lire et
+    // écrire" copiée manuellement depuis l'onglet Database du site, en secours.
+    const connectionString = process.env.DATABASE_URL || process.env.NETLIFY_DB_URL;
+    pool = getDatabase(connectionString ? { connectionString } : {}).pool;
+  }
   return pool;
 }
 
