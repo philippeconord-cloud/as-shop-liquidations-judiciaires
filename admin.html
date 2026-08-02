@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — AS Shop Liquidations Judiciaires</title>
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="assets/logo-mark.svg" alt="">
+      <span class="brand-name">AS Shop<em>Liquidations Judiciaires</em></span>
+    </a>
+    <nav class="topnav">
+      <a href="index.html" class="topnav-link">Recherche</a>
+      <a href="admin.html" class="topnav-link is-active">Admin</a>
+      <span class="topnav-user" id="nav-user"></span>
+      <button class="btn-logout" id="btn-logout">Déconnexion</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap-narrow">
+
+  <section class="panel">
+    <h2>Identifiant et code confidentiel</h2>
+    <p class="panel-desc">Modifiez vos identifiants de connexion. Le code confidentiel actuel est requis pour confirmer le changement.</p>
+
+    <p class="form-error" id="cred-error" hidden></p>
+    <p class="form-success" id="cred-success" hidden></p>
+
+    <form id="cred-form">
+      <div class="field-group">
+        <label for="f-current-code">Code confidentiel actuel</label>
+        <input type="password" id="f-current-code" autocomplete="current-password" required>
+      </div>
+      <div class="field-group">
+        <label for="f-new-identifiant">Nouvel identifiant</label>
+        <input type="text" id="f-new-identifiant" autocomplete="username" required>
+      </div>
+      <div class="field-group">
+        <label for="f-new-code">Nouveau code confidentiel</label>
+        <input type="password" id="f-new-code" autocomplete="new-password" minlength="4" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="btn-cred-submit">Mettre à jour</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Sources de données</h2>
+    <p class="panel-desc">
+      BODACC est la source active par défaut (API officielle, gratuite, licence ouverte). Vous pouvez référencer ici
+      d'autres sources à étudier plus tard : sans API publique légale connue à ce jour, elles resteront inactives
+      jusqu'à intégration technique (voir l'annexe du cahier des charges).
+    </p>
+
+    <ul class="source-list" id="source-list"></ul>
+
+    <p class="form-error" id="source-error" hidden style="margin-top: 1rem;"></p>
+
+    <form id="source-form" style="margin-top: 1.1rem; display: flex; gap: 0.6rem; align-items: end;">
+      <div class="field-group" style="flex: 1; margin-bottom: 0;">
+        <label for="f-source-label">Ajouter une source</label>
+        <input type="text" id="f-source-label" placeholder="ex. Interencheres" required>
+      </div>
+      <button type="submit" class="btn btn-ghost">Ajouter</button>
+    </form>
+  </section>
+
+</main>
+
+<script src="js/auth-guard.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AS Shop - Liquidations Judiciaires">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f3f66"/>
+      <stop offset="100%" stop-color="#0a2c49"/>
+    </linearGradient>
+    <radialGradient id="hub" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#2f6fa3"/>
+      <stop offset="100%" stop-color="#0d2c47"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="120" cy="120" r="118" fill="url(#bg)"/>
+  <circle cx="120" cy="120" r="112" fill="none" stroke="#8fc3ea" stroke-width="1.5" opacity="0.55"/>
+
+  <!-- Pointes principales (N/E/S/O) -->
+  <polygon points="120.0,20.0 118.8,105.0 120.0,120 121.2,105.0" fill="#79b3e0"/>
+  <polygon points="120.0,20.0 121.2,105.0 120.0,120 118.8,105.0" fill="#2c6da8"/>
+
+  <polygon points="220.0,120.0 135.0,118.8 120,120 135.0,121.2" fill="#8fc3ea"/>
+  <polygon points="220.0,120.0 135.0,121.2 120,120 135.0,118.8" fill="#2c6da8"/>
+
+  <polygon points="120.0,220.0 121.2,135.0 120,120 118.8,135.0" fill="#79b3e0"/>
+  <polygon points="120.0,220.0 118.8,135.0 120,120 121.2,135.0" fill="#245e91"/>
+
+  <polygon points="20.0,120.0 105.0,121.2 120,120 105.0,118.8" fill="#6fa8d8"/>
+  <polygon points="20.0,120.0 105.0,118.8 120,120 105.0,121.2" fill="#245e91"/>
+
+  <!-- Pointes diagonales (NE/SE/SO/NO) -->
+  <polygon points="166.7,73.3 127.6,110.7 120,120 129.3,112.4" fill="#a9d3f0"/>
+  <polygon points="166.7,73.3 129.3,112.4 120,120 127.6,110.7" fill="#3d7fb8"/>
+
+  <polygon points="166.7,166.7 129.3,127.6 120,120 127.6,129.3" fill="#9dcaec"/>
+  <polygon points="166.7,166.7 127.6,129.3 120,120 129.3,127.6" fill="#3d7fb8"/>
+
+  <polygon points="73.3,166.7 112.4,129.3 120,120 110.7,127.6" fill="#8fc3ea"/>
+  <polygon points="73.3,166.7 110.7,127.6 120,120 112.4,129.3" fill="#336f9e"/>
+
+  <polygon points="73.3,73.3 110.7,112.4 120,120 112.4,110.7" fill="#a9d3f0"/>
+  <polygon points="73.3,73.3 112.4,110.7 120,120 110.7,112.4" fill="#336f9e"/>
+
+  <circle cx="120" cy="120" r="26" fill="url(#hub)" stroke="#cfe6f7" stroke-width="2"/>
+  <circle cx="120" cy="120" r="4" fill="#e7f3fb"/>
+</svg>
