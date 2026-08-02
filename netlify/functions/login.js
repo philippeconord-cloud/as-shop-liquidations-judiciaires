@@ -1,4 +1,4 @@
-const { credentialsStore } = require("./_lib/store");
+const { getCredentials, setCredentials } = require("./_lib/store");
 const { hashPassword, verifyPassword, signToken } = require("./_lib/auth");
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -29,8 +29,7 @@ async function handleLogin(event) {
     return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: "Identifiant et code confidentiel requis." }) };
   }
 
-  const store = credentialsStore();
-  let record = await store.get("credentials", { type: "json" });
+  let record = await getCredentials();
 
   if (!record) {
     // Amorçage initial : au tout premier login, on crée le compte à partir des
@@ -40,7 +39,7 @@ async function handleLogin(event) {
     const bootstrapPass = process.env.ADMIN_PASSWORD_INITIAL;
     if (bootstrapUser && bootstrapPass) {
       record = { username: bootstrapUser, passwordHash: hashPassword(bootstrapPass) };
-      await store.setJSON("credentials", record);
+      await setCredentials(record.username, record.passwordHash);
     } else {
       return {
         statusCode: 401,

@@ -24,18 +24,31 @@ implémentées dans cette V1.
 - **Fonctions Netlify** (`netlify/functions/`) : uniquement pour l'authentification
   et l'administration (`login.js`, `change-credentials.js`, `sources.js`), avec
   utilitaires partagés dans `_lib/auth.js` (hash scrypt + jeton HMAC maison) et
-  `_lib/store.js` (accès Netlify Blobs).
+  `_lib/store.js` (accès base de données, via `_lib/db.js`).
 - **Recherche BODACC** : interrogée **directement depuis le navigateur** dans
   `js/app.js` — API ouverte, CORS autorisé, licence ouverte 2.0, pas de backend
   nécessaire pour cette partie.
-- **Stockage** : Netlify Blobs (magasins `as-shop-auth` pour les identifiants,
-  `as-shop-sources` pour les sources ajoutées manuellement).
+- **Stockage** : Netlify Database (Postgres géré, propulsé par Neon), tables
+  `credentials` (ligne unique, id=1) et `sources` (sources ajoutées manuellement
+  depuis l'admin), créées à la volée par `_lib/db.js` (`CREATE TABLE IF NOT EXISTS`,
+  pas d'outil de migration séparé — volume/complexité ne le justifient pas).
+  **Netlify Blobs a été essayé en premier** (choix initial, cohérent avec « pas de
+  compte tiers ») mais abandonné : `MissingBlobsEnvironmentError` persistant même
+  en production sur ce site (`getStore()` ne trouvait jamais de contexte
+  `NETLIFY_BLOBS_CONTEXT`), un problème déjà documenté par d'autres utilisateurs
+  Netlify sur des sites neufs, sans solution self-service. Netlify Database
+  (`@netlify/database`, `getDatabase().pool` — un `pg.Pool` standard en interne)
+  a fonctionné du premier coup une fois provisionnée depuis l'onglet Database du
+  site. Si un problème similaire réapparaît un jour côté Database, vérifier
+  d'abord l'onglet Database du site (magasin/base jamais créé = symptôme
+  identique) avant de re-déboguer le code.
 
 ## Authentification
 
 Amorçage au premier login via les variables d'environnement
 `ADMIN_USERNAME_INITIAL` / `ADMIN_PASSWORD_INITIAL` (voir README) : le compte est
-alors créé dans Netlify Blobs et ces variables ne sont plus utilisées ensuite. Le
+alors créé en base (table `credentials`) et ces variables ne sont plus utilisées
+ensuite. Le
 jeton de session est un JWT maison signé HMAC-SHA256 (`SESSION_SECRET`, 30 jours de
 validité), stocké côté client dans `localStorage` (`js/auth-guard.js`). C'est une
 protection suffisante pour un usage personnel mono-utilisatrice : la vraie frontière
@@ -88,7 +101,7 @@ propose un lien vers l'avis officiel + un lien de recherche Interencheres.
 - **Autres sources** (Interencheres, Agorastore...) : pas d'API publique légale
   connue à ce jour ; nécessiteraient du scraping, fragile et potentiellement
   contraire aux CGU des sites concernés. La page Admin permet de les référencer
-  (`netlify/functions/sources.js`, magasin `as-shop-sources`) mais elles restent
+  (`netlify/functions/sources.js`, table `sources`) mais elles restent
   inactives tant qu'aucune intégration technique n'est faite — à étudier au cas par
   cas, en vérifiant systématiquement l'existence d'une API légale avant tout
   scraping (contrainte explicite du cahier des charges).

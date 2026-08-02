@@ -14,9 +14,15 @@ liquidées pour les revendre. Voir le cahier des charges complet :
   liste des sources). La recherche BODACC est interrogée **directement depuis le
   navigateur** (API ouverte, CORS autorisé, licence ouverte 2.0) — pas de backend
   nécessaire pour cette partie.
-- **Stockage** : [Netlify Blobs](https://docs.netlify.com/blobs/overview/) — base
-  clé/valeur incluse gratuitement avec l'hébergement Netlify, pas de compte
-  supplémentaire à créer.
+- **Stockage** : [Netlify Database](https://docs.netlify.com/build/data-and-storage/netlify-database/)
+  (Postgres géré, propulsé par Neon) — incluse avec l'hébergement Netlify, pas de
+  compte supplémentaire à créer. À provisionner une fois depuis l'onglet
+  **Database** du site (voir ci-dessous) ; la chaîne de connexion (`NETLIFY_DB_URL`)
+  est alors injectée automatiquement dans les fonctions, sans variable à saisir
+  manuellement. (Netlify Blobs a été essayé en premier, comme prévu à l'origine,
+  mais son provisionnement automatique n'a pas fonctionné sur ce site — erreur
+  `MissingBlobsEnvironmentError` persistante y compris en production, un problème
+  déjà signalé par d'autres utilisateurs sur des sites neufs.)
 - **Carte** : [Leaflet](https://leafletjs.com/) + fonds de carte OpenStreetMap
   (gratuit, sans clé), géocodage via l'API Adresse (Base Adresse Nationale, gratuite
   et sans clé).
@@ -27,7 +33,7 @@ liquidées pour les revendre. Voir le cahier des charges complet :
 2. Sur [netlify.com](https://app.netlify.com), « Add new site » → « Import an
    existing project » → connectez le dépôt. Netlify détecte `netlify.toml`
    automatiquement (pas de commande de build nécessaire, `publish = "."`).
-3. Dans **Site settings → Environment variables**, ajoutez :
+3. Dans **Site configuration → Environment variables**, ajoutez :
    - `SESSION_SECRET` — une chaîne aléatoire longue et secrète (sert à signer les
      jetons de connexion). Générez-en une par exemple avec :
      ```bash
@@ -37,11 +43,17 @@ liquidées pour les revendre. Voir le cahier des charges complet :
    - `ADMIN_PASSWORD_INITIAL` — le code confidentiel initial souhaité.
 
    Ces deux dernières variables ne servent qu'**une seule fois**, à la toute
-   première connexion (elles créent le compte dans Netlify Blobs). Vous pouvez
-   ensuite les supprimer, ou les laisser : elles ne sont plus utilisées une fois
-   le compte créé. Le mot de passe est changeable ensuite depuis la page **Admin**.
-4. Déployez. L'application est disponible à l'URL fournie par Netlify (ou un nom de
-   domaine personnalisé configurable dans les paramètres du site).
+   première connexion (elles créent le compte en base). Vous pouvez ensuite les
+   supprimer, ou les laisser : elles ne sont plus utilisées une fois le compte
+   créé. Le mot de passe est changeable ensuite depuis la page **Admin**.
+4. Déployez une première fois.
+5. Allez dans l'onglet **Database** du site et cliquez sur **"Create a database
+   manually"** pour provisionner la base Postgres. Aucune variable d'environnement
+   à saisir : `NETLIFY_DB_URL` est injectée automatiquement aux fonctions.
+6. Redéployez (**Deploys → Trigger deploy → Clear cache and deploy site**) pour que
+   les fonctions repartent avec la base fraîchement provisionnée. L'application est
+   ensuite disponible à l'URL fournie par Netlify (ou un nom de domaine personnalisé
+   configurable dans les paramètres du site).
 
 ## Développement local
 
@@ -59,6 +71,12 @@ SESSION_SECRET=une-valeur-aleatoire-longue
 ADMIN_USERNAME_INITIAL=admin
 ADMIN_PASSWORD_INITIAL=changez-moi
 ```
+
+La recherche BODACC et l'affichage fonctionnent ainsi immédiatement en local. En
+revanche, `NETLIFY_DB_URL` n'est injectée que pour un site lié à un vrai projet
+Netlify : pour tester la connexion/l'admin en local, liez d'abord le dossier avec
+`netlify link` (après `netlify login`) — sinon ces deux écrans afficheront une
+erreur de connexion à la base, sans impact sur le reste de l'application.
 
 ## Gestion après mise en service
 

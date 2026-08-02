@@ -1,4 +1,4 @@
-const { credentialsStore } = require("./_lib/store");
+const { getCredentials, setCredentials } = require("./_lib/store");
 const { hashPassword, verifyPassword, signToken, requireAuth } = require("./_lib/auth");
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
@@ -36,14 +36,13 @@ async function handleChangeCredentials(event) {
     return { statusCode: 400, headers: JSON_HEADERS, body: JSON.stringify({ error: "Le nouveau code confidentiel doit contenir au moins 4 caractères." }) };
   }
 
-  const store = credentialsStore();
-  const record = await store.get("credentials", { type: "json" });
+  const record = await getCredentials();
   if (!record || !verifyPassword(currentCode, record.passwordHash)) {
     return { statusCode: 401, headers: JSON_HEADERS, body: JSON.stringify({ error: "Code confidentiel actuel incorrect." }) };
   }
 
   const updated = { username: String(newIdentifiant).trim(), passwordHash: hashPassword(newCode) };
-  await store.setJSON("credentials", updated);
+  await setCredentials(updated.username, updated.passwordHash);
 
   const token = signToken({ u: updated.username });
   return { statusCode: 200, headers: JSON_HEADERS, body: JSON.stringify({ token, username: updated.username }) };
